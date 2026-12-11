@@ -36,3 +36,16 @@ adding a new entry that replaces it.
    carry a time zone.
 10. **The case record lives in memory for now.** Storage comes as its own slice; the
     record's append-only shape is meant to map onto an event table.
+11. **Sandbox ports.** Postgres on 127.0.0.1:55433 and the embedded model on
+    127.0.0.1:18081, so the sandbox runs beside Claim-max's (55432, 8080) on one machine.
+12. **The model in CI.** CI does not build the model's image (about 1 GB of weights on
+    every run); `./mk ci-up` starts everything else, and the model's service test is
+    skipped there. Everything that needs a model's answers will use recorded answers in
+    tests, so CI still covers it.
+13. **The embedded model's pins are Claim-max's**: llama.cpp b12359 and IBM Granite 4.0
+    1B, with the same SHA-256 checks, so both products run the measured model.
+14. **A deprecation warning is left visible.** Starlette warns that its test client's use
+    of httpx is deprecated in favour of a successor package. Not acted on until FastAPI's
+    own guidance changes; a new dependency is not added on a warning.
+15. **CI actions are pinned by major version tag** (`actions/checkout@v4`), not by commit
+    SHA, until the repository is public; pin by SHA before the first release.

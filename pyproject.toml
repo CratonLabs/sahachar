@@ -12,6 +12,10 @@ dependencies = []
 dev = [
     "pytest==9.1.1",
     "ruff==0.16.8",
+    "mypy>=1.13,<2",
+    # The sandbox's service tests, and FastAPI's test client.
+    "httpx>=0.28,<1",
+    "psycopg[binary]>=3.2,<4",
 ]
 
 [tool.uv.workspace]
@@ -27,8 +31,13 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["sahachar"]
+known-first-party = ["sahachar", "sahachar_server"]
 
 [tool.pytest.ini_options]
-testpaths = ["packages/sahachar/tests", "tests"]
+testpaths = ["packages/sahachar/tests", "packages/sahachar-server/tests", "tests"]
 addopts = "-ra --strict-markers -p no:cacheprovider --import-mode=importlib"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["packages/sahachar/src", "packages/sahachar-server/src"]

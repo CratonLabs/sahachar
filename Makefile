@@ -13,7 +13,7 @@ else
 
 PY := uv run --frozen --all-packages --no-sync
 
-.PHONY: help install lock-print lint format-check fix-lint-diff fix-format-diff test check
+.PHONY: help install lock-print lint format-check typecheck fix-lint-diff fix-format-diff test check
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -41,9 +41,12 @@ fix-lint-diff: ## Print ruff's lint fixes as a diff (`./mk fix` applies it)
 fix-format-diff: ## Print ruff's formatting as a diff (`./mk fix` applies it, after the lint fixes)
 	@$(PY) ruff format --diff -q . 2>/dev/null; true
 
+typecheck: ## mypy, strict, on every package's source
+	$(PY) mypy
+
 test: ## pytest
 	$(PY) pytest -q
 
-check: lint format-check test ## Every gate (CI runs this, and nothing else)
+check: lint format-check typecheck test ## Every gate (CI runs this, and nothing else)
 
 endif

@@ -36,8 +36,10 @@ people in distress, for banking, financial services, insurance and government. R
 
 | What | Command |
 |---|---|
-| Build and start the dev container | `./mk up` |
-| Every gate | `./mk check` |
+| Start the sandbox (dev, Postgres with pgvector, the embedded model) | `./mk up` |
+| Build the embedded model's image (`up` does it on first use) | `./mk lm-build` |
+| Start the sandbox without the model, as CI does | `./mk ci-up` |
+| Every gate (lint, format, types, tests) | `./mk check` |
 | Fix lint and formatting | `./mk fix` |
 | Tests only | `./mk test` |
 | A shell in the container | `./mk shell` |
@@ -50,7 +52,10 @@ people in distress, for banking, financial services, insurance and government. R
 | `docs/vision.md` | What Sahachar is for and how it works |
 | `docs/adr/` | Architecture decisions, numbered, never edited once accepted |
 | `docs/defaults-taken.md` | Every default taken, numbered |
-| `packages/sahachar` | The engine |
+| `packages/sahachar` | The engine: plain Python, no dependencies (ADR 0007) |
+| `packages/sahachar-server` | The HTTP API (FastAPI), every route under `/v1` |
+| `docs/build-vs-buy.md` | Every dependency, its licence and why; add a row before using one |
 | `plugins/` | Domain plugins (none yet; insurance claims is the first) |
 | `tests/` | Project-wide tests |
 | `ops/dev/` | The dev container |
+| `ops/lm/` | The embedded model's image and its pinned weights (`models.json`) |

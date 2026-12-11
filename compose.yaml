@@ -1,5 +1,8 @@
-# The local sandbox. One service for now:
+# The local sandbox (ADR 0007):
 #   dev    everything in the project runs here, as a non-root user
+#   db     Postgres 16 with pgvector, on 127.0.0.1:55433
+#   lm     the embedded model (llama.cpp server), on 127.0.0.1:18081
+# `dev` uses the host's network, so a proxy on the host's 127.0.0.1 is reachable from it.
 # Downloads go through the proxy in the host's HTTP_PROXY / HTTPS_PROXY when one is set
 # (defaults-taken 5); otherwise straight to the network.
 name: sahachar
@@ -29,6 +32,43 @@ services:
       https_proxy: ${HTTPS_PROXY:-}
       NO_PROXY: localhost,127.0.0.1
       no_proxy: localhost,127.0.0.1
+      # Development only; synthetic data only.
+      SAHACHAR_DATABASE_URL: postgresql://sahachar:sahachar-dev@127.0.0.1:55433/sahachar
+      SAHACHAR_LM_URL: ${SAHACHAR_LM_URL-http://127.0.0.1:18081}
+
+  db:
+    image: docker.io/pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: sahachar
+      POSTGRES_PASSWORD: sahachar-dev # development only; synthetic data only
+      POSTGRES_DB: sahachar
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sahachar -d sahachar"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  lm:
+    # Built by `./mk lm-build` from ops/lm/models.json; never pulled.
+    image: sahachar-lm:granite-4-1b
+    pull_policy: never
+    user: "1001:1001"
+    init: true
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:18081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "2", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 90s
+    restart: unless-stopped
 
 volumes:
   dev-home:
+  pgdata:

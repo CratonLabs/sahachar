@@ -22,6 +22,7 @@ ENV UV_PYTHON_INSTALL_DIR=/home/dev/.python \
     UV_PYTHON=3.12 \
     UV_PYTHON_DOWNLOADS=never \
     RUFF_CACHE_DIR=/home/dev/.cache/ruff \
+    MYPY_CACHE_DIR=/home/dev/.cache/mypy \
     PYTHONDONTWRITEBYTECODE=1 \
     IN_CONTAINER=1 \
     PATH=/home/dev/venv/bin:/usr/local/bin:/usr/bin:/bin

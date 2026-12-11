@@ -2,10 +2,14 @@
 neutrality towards any one domain (ADR 0006)."""
 
 import re
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / "packages" / "sahachar" / "src"
+ENGINE = ROOT / "packages" / "sahachar"
+# Every package's source: the engine, the server and whatever comes next. Domain plugins
+# live in plugins/ and are not scanned.
+SOURCES = ROOT / "packages"
 
 # Words that would tie the engine to one domain or one country's institutions. A domain
 # plugin may use them; the engine may not.
@@ -30,9 +34,9 @@ def test_every_decision_states_its_status():
         )
 
 
-def test_the_engine_names_no_domain():
-    sources = list(ENGINE.rglob("*.py"))
-    assert sources, "the engine has no source files"
+def test_no_package_names_a_domain():
+    sources = [path for path in SOURCES.glob("*/src/**/*.py")]
+    assert sources, "no package has source files"
     found = [
         f"{path.relative_to(ROOT)}:{number}: {match.group(0)}"
         for path in sources
@@ -40,3 +44,11 @@ def test_the_engine_names_no_domain():
         for match in DOMAIN_WORDS.finditer(line)
     ]
     assert not found, "the engine names a domain:\n" + "\n".join(found)
+
+
+def test_the_engine_depends_on_nothing():
+    """The engine is plain Python (ADR 0007): the server, the store and the adapters depend
+    on it, never the reverse."""
+    project = tomllib.loads((ENGINE / "pyproject.toml").read_text())["project"]
+
+    assert project["dependencies"] == []

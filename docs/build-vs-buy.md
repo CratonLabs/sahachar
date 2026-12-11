@@ -19,13 +19,14 @@ bundled (ADR 0001). Add a row **before** a dependency is used. Exact versions ar
 | Database | PostgreSQL 16 with pgvector | PostgreSQL licence (both) | image `pgvector/pgvector:pg16` | a separate vector database | One store for record, corpus and queue |
 | Embedded model runtime | llama.cpp server | MIT | release b12359 | Ollama, vLLM (GPU) | CPU-only, one binary, grammar-constrained JSON; as Claim-max |
 | Embedded model | IBM Granite 4.0 1B, Q4_K_M GGUF | Apache-2.0 | revision `b27c2fe3`, SHA-256 checked | Qwen3, Phi-4-mini, SmolLM | Measured in Claim-max: fast enough on CPU, licence allows commercial use |
+| SQL toolkit | SQLAlchemy Core | MIT | 2.1.10 | hand-written SQL strings | Typed tables, one engine; Claim-max's choice |
+| Migrations | Alembic (with Mako, MIT) | MIT | 1.20.1 | a hand-kept version table | Explicit steps per revision; Claim-max's pattern of handing the connection in |
 | CI | GitHub Actions (`actions/checkout`) | MIT | v4 | a self-hosted runner | Runs `./mk ci-up` and `./mk check`, nothing else |
 
 ## Decided, not yet in use (ADR 0007)
 
 | Need | Chosen | Licence |
 |---|---|---|
-| SQL toolkit and migrations | SQLAlchemy Core, Alembic | MIT, MIT |
 | Documents | pypdf, pypdfium2, Tesseract OCR | BSD-3, Apache-2.0 / BSD-3, Apache-2.0 |
 | Web widget | Lit, TypeScript | BSD-3, Apache-2.0 |
 | Human console | React, Vite, TypeScript | MIT, MIT, Apache-2.0 |

@@ -49,3 +49,20 @@ adding a new entry that replaces it.
     own guidance changes; a new dependency is not added on a warning.
 15. **CI actions are pinned by major version tag** (`actions/checkout@v4`), not by commit
     SHA, until the repository is public; pin by SHA before the first release.
+16. **The event log is append-only, enforced by the database.** A trigger refuses every
+    update, delete and truncate on `sahachar.case_events`, so the record is its own audit
+    trail. Erasing a person's data at their request (their right under the DPDP Act) will
+    be a separate, audited path, most likely by destroying a per-case encryption key; it
+    is designed with the consent slice, not by loosening the trigger.
+17. **A case loads by replaying its whole log** through the engine's checks. Simple and
+    tamper-evident; it costs time in proportion to the case's length. Snapshots are added
+    only when a measured case is too slow to load.
+18. **Concurrent writers are caught, not merged.** Each event has a sequence number per
+    case; a second writer appending the same number gets `StaleCase`, nothing is written,
+    and it must load again and redo its change. A new case whose id is already taken gets
+    the same error.
+19. **A quote stores its position, not its words.** Replay checks that a quote still points
+    to a non-blank span of its turn, but a turn changed to different text of the same
+    length would not be caught. The log is append-only, so this needs database access to
+    exploit; storing the quoted words for a stronger check is left for the tamper-evidence
+    work (hash chaining) with the audit slice.

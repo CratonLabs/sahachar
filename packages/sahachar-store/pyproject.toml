@@ -1,0 +1,20 @@
+[project]
+name = "sahachar-store"
+version = "0.0.1"
+description = "Sahachar's storage: the case record as an append-only event log in Postgres."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "sahachar",
+    "sqlalchemy>=2.0,<3",
+    "psycopg[binary]>=3.2,<4",
+    "alembic>=1.13,<2",
+]
+
+[tool.uv.sources]
+sahachar = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"

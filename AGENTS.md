@@ -54,6 +54,7 @@ people in distress, for banking, financial services, insurance and government. R
 | `docs/defaults-taken.md` | Every default taken, numbered |
 | `packages/sahachar` | The engine: plain Python, no dependencies (ADR 0007) |
 | `packages/sahachar-server` | The HTTP API (FastAPI), every route under `/v1` |
+| `packages/sahachar-store` | Storage: the case record as an append-only event log in Postgres; migrations in `src/sahachar_store/migrations` |
 | `docs/build-vs-buy.md` | Every dependency, its licence and why; add a row before using one |
 | `plugins/` | Domain plugins (none yet; insurance claims is the first) |
 | `tests/` | Project-wide tests |

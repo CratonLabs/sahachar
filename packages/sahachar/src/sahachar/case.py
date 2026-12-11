@@ -12,7 +12,7 @@ never from the growing transcript.
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -94,6 +94,31 @@ class CaseView:
     turn_count: int
 
 
+@dataclass(frozen=True)
+class TurnAdded:
+    """A turn was added to the case."""
+
+    author: Author
+    text: str
+    at: datetime
+
+
+@dataclass(frozen=True)
+class FactRecorded:
+    """A value was recorded for a fact, on evidence: a new fact, a correction or a
+    corroboration, as `Case.record` decided."""
+
+    name: str
+    value: Value
+    evidence: Evidence
+    at: datetime
+
+
+Event = TurnAdded | FactRecorded
+"""Every accepted change to a case. The log of events is what storage keeps; replaying it
+rebuilds the case, re-checking every fact against its evidence."""
+
+
 class Case:
     def __init__(self, case_id: str) -> None:
         if not case_id.strip():
@@ -102,6 +127,36 @@ class Case:
         self._turns: list[Turn] = []
         self._turns_by_id: dict[str, Turn] = {}
         self._facts: list[Fact] = []
+        self._events: list[Event] = []
+        self.committed = 0
+        """How many of the events are already stored."""
+
+    @classmethod
+    def replay(cls, case_id: str, events: Iterable[Event]) -> Case:
+        """Rebuild a case from its events, through the same checks as when they happened.
+        Raises `UngroundedFact` if the log does not hold."""
+        case = cls(case_id)
+        for event in events:
+            if isinstance(event, TurnAdded):
+                case.add_turn(event.author, event.text, event.at)
+            else:
+                case.record(event.name, event.value, event.evidence, event.at)
+        case.mark_committed()
+        return case
+
+    # --- the event log ------------------------------------------------------------------
+
+    @property
+    def events(self) -> tuple[Event, ...]:
+        return tuple(self._events)
+
+    def uncommitted(self) -> tuple[Event, ...]:
+        """The events not yet stored, in order."""
+        return tuple(self._events[self.committed :])
+
+    def mark_committed(self) -> None:
+        """Every event so far is stored. Called by storage after a successful save."""
+        self.committed = len(self._events)
 
     # --- the record ---------------------------------------------------------------------
 
@@ -121,6 +176,7 @@ class Case:
         turn = Turn(id=f"t{len(self._turns) + 1}", author=author, text=text, at=at)
         self._turns.append(turn)
         self._turns_by_id[turn.id] = turn
+        self._events.append(TurnAdded(author=author, text=text, at=at))
         return turn
 
     def record(self, name: str, value: Value, evidence: Evidence, at: datetime) -> Fact:
@@ -136,6 +192,7 @@ class Case:
         self._check(evidence)
 
         current = self.current().get(name)
+        self._events.append(FactRecorded(name=name, value=value, evidence=evidence, at=at))
         if current is not None and _same(current.value, value):
             corroborated = dataclasses.replace(current, evidence=(*current.evidence, evidence))
             self._facts[self._facts.index(current)] = corroborated

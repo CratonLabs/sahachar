@@ -1,0 +1,34 @@
+# The local sandbox. One service for now:
+#   dev    everything in the project runs here, as a non-root user
+# Downloads go through the proxy in the host's HTTP_PROXY / HTTPS_PROXY when one is set
+# (defaults-taken 5); otherwise straight to the network.
+name: sahachar
+
+services:
+  dev:
+    build:
+      context: ops/dev
+      network: host
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        http_proxy: ${HTTP_PROXY:-}
+        https_proxy: ${HTTPS_PROXY:-}
+    init: true
+    user: dev
+    working_dir: /workspace
+    command: ["sleep", "infinity"]
+    network_mode: host
+    volumes:
+      - .:/workspace
+      - dev-home:/home/dev
+    environment:
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      http_proxy: ${HTTP_PROXY:-}
+      https_proxy: ${HTTPS_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1
+      no_proxy: localhost,127.0.0.1
+
+volumes:
+  dev-home:

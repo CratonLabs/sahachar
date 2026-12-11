@@ -109,8 +109,8 @@ itself.
 The engine knows nothing about any one domain (ADR 0006). A domain plugin supplies:
 its fact vocabulary, its corpus sources, its deadline rules, its question priorities, its
 escalation routes and its forms. Insurance claims, from the Claim-max product, is the
-first; a banking dispute or a pension grievance is the second, to prove the engine is
-really domain-neutral.
+first; Claim-max uses the engine. A banking dispute or a pension grievance is the second,
+to prove the engine is really domain-neutral.
 
 ## 6. Open source and the hosted service
 
@@ -127,5 +127,5 @@ international funders look for.
 
 - The first plugin after insurance.
 - The minimum console a self-hosted deployment gets, and what is hosted-only.
-- How the engine is extracted from Claim-max, and when Claim-max starts to depend on it.
+- How the rest of the engine is extracted from Claim-max, which already uses it.
 - The trademark search and registration of the name.

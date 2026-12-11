@@ -41,7 +41,7 @@ against both.
 The engine knows about cases, facts, documents, deadlines and escalation; it knows
 nothing about insurance or pensions. Each domain is a plugin
 ([ADR 0006](docs/adr/0006-domain-neutral-engine.md)). Insurance claims, from the
-Claim-max product, is the first.
+Claim-max product, is the first; Claim-max itself uses the engine.
 
 ## Developing
 

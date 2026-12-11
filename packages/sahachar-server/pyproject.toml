@@ -7,12 +7,14 @@ license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "sahachar",
+    "sahachar-store",
     "fastapi>=0.115,<1",
     "uvicorn>=0.32,<1",
 ]
 
 [tool.uv.sources]
 sahachar = { workspace = true }
+sahachar-store = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]

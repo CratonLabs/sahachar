@@ -8,6 +8,7 @@ import pytest
 
 from sahachar.case import (
     Case,
+    CaseOpened,
     DocumentRegion,
     FactRecorded,
     Quote,
@@ -104,3 +105,33 @@ def test_a_log_whose_quotes_no_longer_hold_is_refused_on_replay():
 
     with pytest.raises(UngroundedFact):
         Case.replay("case-1", events)
+
+
+# --- opening a case ----------------------------------------------------------------------
+
+
+def test_opening_a_case_is_its_first_event():
+    case = Case.open("case-1", at(0))
+
+    assert case.events == (CaseOpened(at=at(0)),)
+    assert case.opened_at == at(0)
+
+
+def test_an_opened_case_replays_with_its_opening_time():
+    case = Case.open("case-1", at(0))
+    turn = case.add_turn("person", "It was Monday.", at(1))
+    case.record("event_day", "Monday", quote(turn, "Monday"), at(1))
+
+    rebuilt = Case.replay("case-1", case.events)
+
+    assert rebuilt.opened_at == at(0)
+    assert rebuilt.facts == case.facts
+
+
+def test_a_case_is_opened_only_once_and_only_first():
+    events = [TurnAdded("person", "Hello.", at(0)), CaseOpened(at(1))]
+
+    with pytest.raises(ValueError):
+        Case.replay("case-1", events)
+    with pytest.raises(ValueError):
+        Case.replay("case-1", [CaseOpened(at(0)), CaseOpened(at(1))])

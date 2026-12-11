@@ -429,6 +429,7 @@ source = { editable = "packages/sahachar-server" }
 dependencies = [
     { name = "fastapi" },
     { name = "sahachar" },
+    { name = "sahachar-store" },
     { name = "uvicorn" },
 ]
 
@@ -436,6 +437,7 @@ dependencies = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "sahachar", editable = "packages/sahachar" },
+    { name = "sahachar-store", editable = "packages/sahachar-store" },
     { name = "uvicorn", specifier = ">=0.32,<1" },
 ]
 

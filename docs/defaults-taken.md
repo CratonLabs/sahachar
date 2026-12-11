@@ -66,3 +66,21 @@ adding a new entry that replaces it.
     length would not be caught. The log is append-only, so this needs database access to
     exploit; storing the quoted words for a stronger check is left for the tamper-evidence
     work (hash chaining) with the audit slice.
+20. **A change that loses a race is redone.** The API loads a case, applies the change and
+    saves; if another writer got in first, it loads the fresh case and applies the change
+    again, up to three times, then answers 409. Each request reads the clock once, so a
+    redone change keeps its time.
+21. **No sign-in yet, so the API listens on this machine only.** `serve` binds 127.0.0.1
+    unless told otherwise. Case ids are random (UUID 4), which makes them hard to guess
+    but is not access control. The API must not be exposed beyond one machine until the
+    identity slice (ADR 0007) adds sign-in and the "assisted by" relation.
+22. **Callers cannot assert facts.** The API adds the person's or helper's words as turns,
+    and lets the person correct a fact directly: their words become a turn and the fact is
+    recorded on that turn, as text. Facts from conversation will come from extraction,
+    checked by code (ADR 0003); typed values (dates, amounts) from a domain plugin's
+    normalisers.
+23. **Validation errors keep FastAPI's 422 shape** for now; the API's own errors (404, 409,
+    ungrounded) are RFC 9457 problem documents. One shape for all is left for when the
+    first front end consumes them.
+24. **An opened case is an event (`case_opened`)**, so an empty case can be stored and
+    found. Migration 0002 widens the log's kind constraint; it touches no row.

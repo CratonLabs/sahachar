@@ -9,6 +9,7 @@ from typing import Any
 
 from sahachar.case import (
     Author,
+    CaseOpened,
     DocumentRegion,
     Event,
     Evidence,
@@ -18,37 +19,42 @@ from sahachar.case import (
     Value,
 )
 
+CASE_OPENED = "case_opened"
 TURN_ADDED = "turn_added"
 FACT_RECORDED = "fact_recorded"
 
 
 def encode(event: Event) -> tuple[str, dict[str, Any]]:
     """The event's kind and its JSON payload."""
+    if isinstance(event, CaseOpened):
+        return CASE_OPENED, {"at": event.at.isoformat()}
     if isinstance(event, TurnAdded):
         return TURN_ADDED, {"author": event.author, "text": event.text, "at": event.at.isoformat()}
     return FACT_RECORDED, {
         "name": event.name,
-        "value": _encode_value(event.value),
-        "evidence": _encode_evidence(event.evidence),
+        "value": encode_value(event.value),
+        "evidence": encode_evidence(event.evidence),
         "at": event.at.isoformat(),
     }
 
 
 def decode(kind: str, payload: Mapping[str, Any]) -> Event:
+    if kind == CASE_OPENED:
+        return CaseOpened(datetime.fromisoformat(payload["at"]))
     if kind == TURN_ADDED:
         author: Author = payload["author"]
         return TurnAdded(author, payload["text"], datetime.fromisoformat(payload["at"]))
     if kind == FACT_RECORDED:
         return FactRecorded(
             name=payload["name"],
-            value=_decode_value(payload["value"]),
-            evidence=_decode_evidence(payload["evidence"]),
+            value=decode_value(payload["value"]),
+            evidence=decode_evidence(payload["evidence"]),
             at=datetime.fromisoformat(payload["at"]),
         )
     raise ValueError(f"unknown event kind {kind!r}")
 
 
-def _encode_value(value: Value) -> dict[str, Any]:
+def encode_value(value: Value) -> dict[str, Any]:
     # bool before int: a bool is an int to isinstance. date is checked as itself: the
     # engine's Value has no datetime.
     if isinstance(value, bool):
@@ -62,7 +68,7 @@ def _encode_value(value: Value) -> dict[str, Any]:
     return {"type": "str", "value": value}
 
 
-def _decode_value(data: Mapping[str, Any]) -> Value:
+def decode_value(data: Mapping[str, Any]) -> Value:
     kind, raw = data["type"], data["value"]
     if kind == "bool":
         return bool(raw)
@@ -77,7 +83,7 @@ def _decode_value(data: Mapping[str, Any]) -> Value:
     raise ValueError(f"unknown value type {kind!r}")
 
 
-def _encode_evidence(evidence: Evidence) -> dict[str, Any]:
+def encode_evidence(evidence: Evidence) -> dict[str, Any]:
     if isinstance(evidence, Quote):
         return {
             "type": "quote",
@@ -93,7 +99,7 @@ def _encode_evidence(evidence: Evidence) -> dict[str, Any]:
     }
 
 
-def _decode_evidence(data: Mapping[str, Any]) -> Evidence:
+def decode_evidence(data: Mapping[str, Any]) -> Evidence:
     if data["type"] == "quote":
         return Quote(data["turn_id"], int(data["start"]), int(data["end"]))
     if data["type"] == "document_region":

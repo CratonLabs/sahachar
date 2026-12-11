@@ -42,6 +42,8 @@ people in distress, for banking, financial services, insurance and government. R
 | Every gate (lint, format, types, tests) | `./mk check` |
 | Fix lint and formatting | `./mk fix` |
 | Tests only | `./mk test` |
+| Migrate the sandbox's database | `./mk migrate` |
+| Run the API on 127.0.0.1:8000 (docs at `/v1/docs`) | `./mk serve` |
 | A shell in the container | `./mk shell` |
 | After changing a `pyproject.toml` | `./mk lock` |
 

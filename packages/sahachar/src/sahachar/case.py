@@ -95,6 +95,13 @@ class CaseView:
 
 
 @dataclass(frozen=True)
+class CaseOpened:
+    """The case was opened. Always the first event, and only once."""
+
+    at: datetime
+
+
+@dataclass(frozen=True)
 class TurnAdded:
     """A turn was added to the case."""
 
@@ -114,7 +121,7 @@ class FactRecorded:
     at: datetime
 
 
-Event = TurnAdded | FactRecorded
+Event = CaseOpened | TurnAdded | FactRecorded
 """Every accepted change to a case. The log of events is what storage keeps; replaying it
 rebuilds the case, re-checking every fact against its evidence."""
 
@@ -130,19 +137,38 @@ class Case:
         self._events: list[Event] = []
         self.committed = 0
         """How many of the events are already stored."""
+        self.opened_at: datetime | None = None
+
+    @classmethod
+    def open(cls, case_id: str, at: datetime) -> Case:
+        """A new case, opened at `at`. Its first event says so, so even an empty case can
+        be stored and found."""
+        case = cls(case_id)
+        case._open(at)
+        return case
 
     @classmethod
     def replay(cls, case_id: str, events: Iterable[Event]) -> Case:
         """Rebuild a case from its events, through the same checks as when they happened.
-        Raises `UngroundedFact` if the log does not hold."""
+        Raises `UngroundedFact` if the log does not hold, and `ValueError` if it is out of
+        order."""
         case = cls(case_id)
         for event in events:
-            if isinstance(event, TurnAdded):
+            if isinstance(event, CaseOpened):
+                case._open(event.at)
+            elif isinstance(event, TurnAdded):
                 case.add_turn(event.author, event.text, event.at)
             else:
                 case.record(event.name, event.value, event.evidence, event.at)
         case.mark_committed()
         return case
+
+    def _open(self, at: datetime) -> None:
+        if self._events:
+            raise ValueError("a case is opened only once, before anything else")
+        _require_aware(at)
+        self.opened_at = at
+        self._events.append(CaseOpened(at=at))
 
     # --- the event log ------------------------------------------------------------------
 

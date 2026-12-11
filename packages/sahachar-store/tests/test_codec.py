@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from sahachar.case import DocumentRegion, FactRecorded, Quote, TurnAdded
+from sahachar.case import CaseOpened, DocumentRegion, FactRecorded, Quote, TurnAdded
 from sahachar_store.codec import decode, encode
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -14,6 +14,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 @pytest.mark.parametrize(
     "event",
     [
+        CaseOpened(datetime(2026, 12, 1, 8, 59, tzinfo=IST)),
         TurnAdded("person", "It was on Monday — सोमवार को.", datetime(2026, 12, 1, 9, tzinfo=IST)),
         FactRecorded("day", "Monday", Quote("t1", 10, 16), datetime(2026, 12, 1, tzinfo=UTC)),
         FactRecorded("n", 64, Quote("t1", 0, 2), datetime(2026, 12, 1, tzinfo=UTC)),

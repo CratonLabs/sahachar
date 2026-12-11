@@ -13,7 +13,7 @@ else
 
 PY := uv run --frozen --all-packages --no-sync
 
-.PHONY: help install lock-print lint format-check typecheck fix-lint-diff fix-format-diff test check
+.PHONY: help install lock-print lint format-check typecheck fix-lint-diff fix-format-diff test check migrate serve
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -46,6 +46,12 @@ typecheck: ## mypy, strict, on every package's source
 
 test: ## pytest
 	$(PY) pytest -q
+
+migrate: ## Bring the sandbox's database to the latest migration
+	$(PY) python -m sahachar_server migrate
+
+serve: migrate ## Run the API on 127.0.0.1:8000 (API docs at /v1/docs)
+	$(PY) python -m sahachar_server serve
 
 check: lint format-check typecheck test ## Every gate (CI runs this, and nothing else)
 

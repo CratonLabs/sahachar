@@ -148,3 +148,13 @@ def test_a_long_case_loads_back_intact(store):
 def test_migrating_twice_changes_nothing(engine):
     migrate(engine)
     migrate(engine)
+
+
+def test_an_opened_case_with_nothing_else_is_stored_and_found(store):
+    case_id = new_id()
+    store.save(Case.open(case_id, at(0)))
+
+    loaded = store.load(case_id)
+
+    assert loaded.opened_at == at(0)
+    assert loaded.turns == ()

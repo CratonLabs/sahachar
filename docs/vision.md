@@ -8,44 +8,44 @@ A person's claim is rejected, their pension stops, money leaves their account th
 fraud, or a car accident leaves them with a damaged vehicle and a policy they have never
 read. They turn to a chat window. Today, it usually fails them in one of two ways.
 
-- **It refuses.** Fearful of saying something wrong, the bot answers only from a narrow
+- It refuses. Fearful of saying something wrong, the bot answers only from a narrow
   script: "Please contact customer care." The person learns nothing.
-- **It forgets.** Over a long conversation, or across days, the bot loses the thread. The
+- It forgets. Over a long conversation, or across days, the bot loses the thread. The
   person repeats themselves, is asked again for what they already said, and is told
   something that contradicts an earlier answer.
 
-For people who are non-technical, frightened and sometimes desperate, both failures do
-real harm: missed deadlines, abandoned claims, lost money, and lost trust in the
-institution.
+The people on the receiving end are often non-technical and frightened, sometimes
+desperate. Both failures do real harm to them: missed deadlines, abandoned claims, lost
+money, and lost trust in the institution.
 
 ## 2. Who it serves
 
-**The people on the other end** type in fragments, repeat themselves, mix languages, get
+The people on the other end type in fragments, repeat themselves, mix languages, get
 angry, and may be using a shared, low-cost phone on a weak network. Many reach the service
 through someone else: a relative, a bank correspondent, a Common Services Centre operator,
 an NGO volunteer, an insurance agent.
 
-**The organisations that deploy it** are banks, NBFCs, insurers, intermediaries and
-government departments: policy-heavy, regulated, audited, and often required to run on
-their own infrastructure.
+The organisations that deploy it are banks, NBFCs, insurers, intermediaries and
+government departments. They are policy-heavy, regulated and audited, and often required
+to run on their own infrastructure.
 
 ## 3. Principles
 
-1. **The case record is the memory** (ADR 0002). What the person said is kept as facts,
+1. The case record is the memory (ADR 0002). What the person said is kept as facts,
    each with the words it came from. The model sees a fresh, compact view of the case on
    every turn, never a growing transcript it may lose.
-2. **Explain, never decide** (ADR 0003). Answer freely from the person's own documents and
+2. Explain, never decide (ADR 0003). Answer freely from the person's own documents and
    the rules that govern them, with citations. Code decides; the model reads and phrases.
-3. **Cite or stay silent.** Every statement of fact points to its source: a clause and the
+3. Cite or stay silent. Every statement of fact points to its source: a clause and the
    version in force on the date that matters. Where nothing supports an answer, say "I do
    not know; here is who does."
-4. **Humans first, never a dead end** (ADR 0004).
-5. **Safety is never a paid feature** (ADR 0005).
-6. **Kind and honest under pressure.** "I cannot promise that. Here is what your policy
+4. Humans first, never a dead end (ADR 0004).
+5. Safety is never a paid feature (ADR 0005).
+6. Kind and honest under pressure. "I cannot promise that. Here is what your policy
    says, and what happens next."
-7. **Plain language by default.** Answer at the reading level of the question; offer the
+7. Plain language by default. Answer at the reading level of the question; offer the
    exact clause on request. Voice in and out from the start.
-8. **Never ask for an OTP, PIN or password**, and say so up front. Desperate people are the
+8. Never ask for an OTP, PIN or password, and say so up front. Desperate people are the
    main targets of fake helplines.
 
 ## 4. How it works
@@ -56,7 +56,7 @@ their own infrastructure.
 |---|---|
 | **Case** | One problem of one person, from first contact to resolution. The unit of memory |
 | **Fact** | A value about the case (a date, an amount, a policy number, an event), with its evidence (the verbatim words or the document region) and its history. A correction **supersedes** a fact; it never silently overwrites it |
-| **Corpus** | The documents that govern the case: policy wordings, terms, regulator circulars, scheme rules. **Versioned and dated**: an answer cites the version in force on the date that matters (the date of loss, of application, of the transaction) |
+| **Corpus** | The documents that govern the case: policy wordings, terms, regulator circulars, scheme rules. Versioned and dated: an answer cites the version in force on the date that matters (the date of loss, of application, of the transaction) |
 | **Deadline** | A date computed by code from facts and rules: an appeal window, a grievance timeline, ombudsman eligibility. Shown to the person: "You have 12 days left to appeal" |
 | **Question plan** | What the engine still needs to ask, planned by code, within a fixed budget. Anything the person volunteers is taken in and shrinks the plan |
 | **Escalation** | A state of the case, not the end of the chat: handed to a human queue or an external route, with the whole record |
@@ -82,9 +82,9 @@ Coming back after days opens on a short summary that code builds from the record
 
 One interface, two built-in kinds of handler (ADR 0004):
 
-- **Human queue.** A console ships with the engine. The case arrives with its facts and
+- Human queue. A console ships with the engine. The case arrives with its facts and
   evidence, deadlines and a conversation summary: the person never repeats themselves.
-- **External route.** Where no human is configured, available or responding in time, the
+- External route. Where no human is configured, available or responding in time, the
   engine prepares a complete grievance package for the right body (the institution's
   grievance cell, an ombudsman, a public grievance portal). Where the body offers an API
   it files directly; otherwise it gives the person a filled-in document, steps, the
@@ -115,12 +115,12 @@ really domain-neutral.
 ## 6. Open source and the hosted service
 
 The engine, its SDK and its plugins are Apache-2.0 (ADR 0001): anyone may build on them,
-contribute, and run them commercially. The authors earn from a **hosted service** built on
+contribute, and run them commercially. The authors earn from a hosted service built on
 the engine, the way RStudio (Posit) and Plotly do: operations, upgrades, multi-team
 routing, analytics, single sign-on, compliance reports, and keeping corpora current as
 regulators and schemes change. Safety features are never among the paid ones (ADR 0005).
 
-The project aims for listing as a **Digital Public Good**, which government buyers and
+The project aims for listing as a Digital Public Good, which government buyers and
 international funders look for.
 
 ## 7. What is not decided yet

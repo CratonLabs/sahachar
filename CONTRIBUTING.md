@@ -1,7 +1,7 @@
 # Contributing to Sahachar
 
-Thank you for helping. Sahachar serves people at a bad moment in their lives, so the bar
-for correctness and kindness is high, and the process is meant to be light.
+Thanks for helping. Sahachar serves people at a bad moment in their lives, so the bar
+for correctness and kindness is high. The process, though, is meant to be light.
 
 ## Before you start
 
